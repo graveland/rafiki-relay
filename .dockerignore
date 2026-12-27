@@ -1,0 +1,4 @@
+.git
+relay.db*
+*.p8
+.env
