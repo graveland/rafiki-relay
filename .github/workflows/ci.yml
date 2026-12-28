@@ -46,5 +46,43 @@ jobs:
         with:
           platforms: linux/amd64,linux/arm64
           push: true
+          build-args: VERSION=${{ github.ref_name }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # The machine of rafiki-relay.graveland.dev installs a signed release by itself. This workflow has
+  # no access to it.
+  release:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: ./release.sh "$GITHUB_REF_NAME"
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  deployed:
+    needs: release
+    if: github.repository == 'graveland/rafiki-relay'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Wait until the relay runs this release
+        run: |
+          for _ in $(seq 60); do
+            now=$(curl -fsS -m 10 https://rafiki-relay.graveland.dev/healthz || true)
+            [ "$now" = "ok $GITHUB_REF_NAME" ] && exit 0
+            sleep 15
+          done
+          echo "the relay says: $now"
+          exit 1

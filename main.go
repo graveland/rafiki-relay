@@ -31,9 +31,13 @@ const usage = `usage: rafiki-relay [serve]
        rafiki-relay block <server key>
        rafiki-relay unblock <server key>
        rafiki-relay healthcheck
+       rafiki-relay version
 
 It is configured by environment variables; see README.md.
 `
+
+// version is the release tag, set by the linker.
+var version = "dev"
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -59,6 +63,9 @@ func run(args []string) error {
 		return block(args[1], args[0] == "block")
 	case len(args) == 1 && args[0] == "healthcheck":
 		return healthcheck()
+	case len(args) == 1 && args[0] == "version":
+		fmt.Println(version)
+		return nil
 	}
 	_, _ = io.WriteString(os.Stderr, usage)
 	return errors.New("unknown command")
@@ -121,7 +128,7 @@ func serve(ctx context.Context) error {
 		Addr: env("RELAY_LISTEN", ":8080"),
 		Handler: relay.New(relay.Config{
 			Store: st, Verifier: attest.New(team, bundle), Sender: apple, Metrics: registry, Log: log,
-			ClientIPHeader: os.Getenv("RELAY_CLIENT_IP_HEADER"),
+			ClientIPHeader: os.Getenv("RELAY_CLIENT_IP_HEADER"), Version: version,
 		}),
 		ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 16 << 10,
 	}
@@ -133,7 +140,7 @@ func serve(ctx context.Context) error {
 	for _, s := range []*http.Server{public, private} {
 		go func() { failed <- s.ListenAndServe() }()
 	}
-	log.Info("started", "app", team+"."+bundle, "listen", public.Addr, "metrics", private.Addr)
+	log.Info("started", "version", version, "app", team+"."+bundle, "listen", public.Addr, "metrics", private.Addr)
 	select {
 	case err = <-failed:
 	case <-ctx.Done():

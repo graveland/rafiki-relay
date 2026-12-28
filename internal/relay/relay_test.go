@@ -77,9 +77,18 @@ func setup(t *testing.T) *fixture {
 	f.relay = New(Config{
 		Store: st, Verifier: attest.NewWithRoots("TEAM123456", "dev.example.app", f.authority.Roots, time.Now),
 		Sender: f.apple, Metrics: f.registry, Log: slog.New(slog.NewTextHandler(io.Discard, nil)),
-		Now: func() time.Time { return f.now },
+		Now: func() time.Time { return f.now }, Version: "v1.2.3",
 	})
 	return f
+}
+
+// The machine and the release workflow compare this answer with the tag.
+func TestHealthNamesTheVersion(t *testing.T) {
+	w := httptest.NewRecorder()
+	setup(t).relay.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if got := w.Body.String(); w.Code != http.StatusOK || got != "ok v1.2.3\n" {
+		t.Fatalf("got %d %q", w.Code, got)
+	}
 }
 
 func (f *fixture) do(req *http.Request, want int, code string) map[string]any {

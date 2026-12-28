@@ -2,3 +2,4 @@ relay.db*
 /rafiki-relay
 *.p8
 .env
+/dist/

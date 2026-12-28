@@ -71,4 +71,9 @@ because the apps ask for new permits by themselves.
 `cmd/simrelay` is a relay for tests with the iOS simulator, which cannot prove that the app is real. It is
 a program of its own, not part of the container.
 
+A `v*` tag makes a release: binaries for Linux, and `release.txt` with their checksums, signed with an
+SSH key (`release.txt.sig`, namespace `rafiki-relay-release`). The machine of rafiki-relay.graveland.dev
+checks the signature, installs the release by itself and goes back to the old one if the new one does not
+answer. `/healthz` says which release is running, and the workflow fails if that is not the new one.
+
 Licensed under Apache 2.0.

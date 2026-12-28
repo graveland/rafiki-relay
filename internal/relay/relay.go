@@ -58,7 +58,10 @@ type Config struct {
 	// ClientIPHeader names the header in which the proxy in front gives the caller's address. Its last
 	// value is used. Empty: the address of the connection.
 	ClientIPHeader string
-	Now            func() time.Time
+	// Version is part of the answer of /healthz, which is how a deployment finds
+	// out that it arrived.
+	Version string
+	Now     func() time.Time
 }
 
 // Relay is an http.Handler.
@@ -107,7 +110,7 @@ func New(c Config) *Relay {
 	r.handle("POST /v1/permits/create", "permit", r.permit)
 	r.handle("POST /v1/permits/revoke", "revoke", r.revoke)
 	r.handle("POST /v1/push", "push", r.push)
-	r.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok\n") })
+	r.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, "ok "+c.Version+"\n") })
 	return r
 }
 
