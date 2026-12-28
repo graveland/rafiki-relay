@@ -68,5 +68,7 @@ because the apps ask for new permits by themselves.
 ## Development
 
 `make check` runs the linter and the tests. The requests are described in [PROTOCOL.md](PROTOCOL.md).
+`cmd/simrelay` is a relay for tests with the iOS simulator, which cannot prove that the app is real. It is
+a program of its own, not part of the container.
 
 Licensed under Apache 2.0.
