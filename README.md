@@ -7,7 +7,7 @@ Apple accepts a push for an app only from the holder of a key of the team that b
 holds that key for one build of the [Rafiki app](https://github.com/graveland/rafiki-client), so that
 anyone's `rafikid` can notify its own users without having the key.
 
-**Status:** new. The app and `rafikid` do not use it yet.
+**Status:** in use by the Rafiki app and `rafikid` from version 0.9.23 on.
 
 ## Who can push to whom
 
